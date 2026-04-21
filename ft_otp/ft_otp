@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+
+import argparse
+import time
+import hmac
+import hashlib
+import struct
+
+def generate(args, mask):
+    if args.generate.split('.')[-1] != 'hex':
+        print("Error: Key file must have a .hex extension.")
+        return 
+    with open (args.generate, 'r') as f:
+        file_content = f.read().strip()
+        if len(file_content) < 64 or any(c not in '0123456789abcdef' for c in file_content.lower()):
+            print("Error: Key file must contain at least 64-character hexadecimal string.")
+            return 
+        print("Key file is valid.")
+    key = encrypt_decrypt_key(file_content.encode(), mask)
+    with open('ft_otp.key', 'wb') as ef:
+        ef.write(key)
+
+def encrypt_decrypt_key(key, mask):
+    key_bytes = key
+    mask_bytes = mask.encode()
+    result = []
+    for i in range(len(key_bytes)):
+        c = key_bytes[i] ^ mask_bytes[i % len(mask_bytes)]
+        result.append(c)
+    return bytes(result)
+
+def use_key(args, mask):
+    if args.use_key.split('.')[-1] != 'key':
+        print("Error: Key file must have a .key extension.")
+        return
+    with open(args.use_key, 'rb') as f:
+        file_content = f.read().strip()
+    key = encrypt_decrypt_key(file_content, mask)
+    current_time = int(time.time())
+    counter = current_time // 30
+    counter_bytes = struct.pack('>Q', counter)
+    hmac_digest = hmac.new(key, counter_bytes, hashlib.sha1).digest()
+    offset = hmac_digest[-1] & 15
+    truncate_bytes = hmac_digest[offset: offset + 4]
+    unpacked_int = struct.unpack('>I', truncate_bytes)[0]
+    otp_integer = unpacked_int & 0x7FFFFFFF
+    otp_int = otp_integer % 1000000
+    print (str(otp_int).zfill(6))
+
+
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        '-g',
+        dest='generate',
+        metavar="keyfile",
+    )
+    group.add_argument(
+        '-k',
+        dest='use_key',
+        metavar="keyfile",
+    )
+    args = parser.parse_args()
+    mask = "S3cr3tM4sk"
+    if args.generate:
+        generate(args, mask)
+    elif args.use_key:
+        use_key(args, mask)
+
+if __name__ == "__main__":
+    main()

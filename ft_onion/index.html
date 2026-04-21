@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DO NOT WATCH ALONE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        .static-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+            animation: scanlines 8s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        .glitch {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.03);
+            pointer-events: none;
+            z-index: 2;
+            animation: glitch 5s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { opacity: 0; }
+            91%, 92% { opacity: 1; transform: translate(2px, 2px); }
+            93%, 94% { opacity: 0.8; transform: translate(-2px, -2px); }
+        }
+
+        .flicker {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            pointer-events: none;
+            z-index: 3;
+            animation: flicker 7s infinite;
+            opacity: 0;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0; }
+            45%, 55% { opacity: 0; }
+            48% { opacity: 0.6; }
+            50% { opacity: 0.3; }
+            52% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .warning-banner {
+            background: linear-gradient(135deg, #1a0000 0%, #330000 100%);
+            border: 3px solid #ff0000;
+            padding: 30px;
+            text-align: center;
+            margin: 40px 0;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5),
+                        inset 0 0 20px rgba(0, 0, 0, 0.8);
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: #ff0000; box-shadow: 0 0 30px rgba(255, 0, 0, 0.5); }
+            50% { border-color: #cc0000; box-shadow: 0 0 50px rgba(255, 0, 0, 0.8); }
+        }
+
+        .warning-banner h1 {
+            font-size: 2.5em;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000,
+                         0 0 20px #ff0000,
+                         3px 3px 0 #000;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            animation: text-flicker 4s infinite;
+        }
+
+        @keyframes text-flicker {
+            0%, 100% { opacity: 1; }
+            41%, 43% { opacity: 0.7; }
+            42% { opacity: 0.4; }
+        }
+
+        .warning-text {
+            font-size: 1.2em;
+            color: #ff6666;
+            line-height: 1.8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .warning-text::before {
+            content: "⚠ ";
+            font-size: 1.5em;
+            color: #ff0000;
+        }
+
+        .video-container {
+            position: relative;
+            background: #0a0a0a;
+            border: 5px solid #333;
+            padding: 20px;
+            margin: 40px 0;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.3),
+                        inset 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+
+        .video-label {
+            background: #ff0000;
+            color: #000;
+            padding: 10px 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border: 2px solid #ff0000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            filter: contrast(1.2) brightness(0.9);
+        }
+
+        .footer-warning {
+            text-align: center;
+            margin: 60px 0 40px 0;
+            font-size: 1.1em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .creepy-text {
+            text-align: center;
+            margin: 40px 0;
+            font-size: 1.5em;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            animation: fade-in-out 6s infinite;
+        }
+
+        @keyframes fade-in-out {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .timestamp {
+            font-family: 'Courier New', monospace;
+            color: #ff0000;
+            text-align: right;
+            margin-top: 20px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .skull {
+            font-size: 3em;
+            text-align: center;
+            margin: 30px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Blood drip effect */
+        .blood-drip {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(to bottom, #ff0000, #8b0000);
+            animation: drip 4s ease-in infinite;
+            top: -50px;
+        }
+
+        @keyframes drip {
+            0% { height: 0; top: -50px; opacity: 0; }
+            30% { opacity: 1; }
+            80% { height: 100px; top: 100px; opacity: 1; }
+            100% { height: 100px; top: 100px; opacity: 0; }
+        }
+
+        .blood-drip:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .blood-drip:nth-child(2) { left: 30%; animation-delay: 1.5s; }
+        .blood-drip:nth-child(3) { left: 50%; animation-delay: 3s; }
+        .blood-drip:nth-child(4) { left: 70%; animation-delay: 2s; }
+        .blood-drip:nth-child(5) { left: 90%; animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <div class="static-overlay"></div>
+    <div class="glitch"></div>
+    <div class="flicker"></div>
+    
+    <div class="blood-drip"></div>
+    <div class="blood-drip"></div>
+    <div class="blood-drip"></div>
+    <div class="blood-drip"></div>
+    <div class="blood-drip"></div>
+
+    <div class="container">
+        <div class="skull">💀</div>
+        
+        <div class="warning-banner">
+            <h1>⚠ WARNING ⚠</h1>
+            <p class="warning-text">
+                Viewer Discretion Advised<br>
+                What you are about to watch has been recovered from an abandoned location<br>
+                Watch at your own risk
+            </p>
+        </div>
+
+        <div class="creepy-text">
+            "They never found who recorded this..."
+        </div>
+
+        <div class="video-container">
+            <div class="video-label">
+                ⚠ RECOVERED FOOTAGE - DO NOT DISTRIBUTE ⚠
+            </div>
+            
+            <div class="video-wrapper">
+                <iframe 
+                    src="https://www.youtube.com/embed/FlXRpxNn14U?autoplay=0&rel=0" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+            
+            <div class="timestamp">
+                TIMESTAMP: 03:47 AM - DATE: UNKNOWN<br>
+                LOCATION: [REDACTED]
+            </div>
+        </div>
+
+        <div class="creepy-text">
+            "Did you see it in the corner?"
+        </div>
+
+        <div class="footer-warning">
+            If you experience nightmares or paranormal activity after watching,<br>
+            remember... you were warned.
+        </div>
+
+        <div class="skull">👻</div>
+    </div>
+
+    <script>
+        // Creepy messages that appear randomly
+        const creepyMessages = [
+            "BEHIND YOU",
+            "DON'T LOOK AWAY",
+            "IT SEES YOU",
+            "YOU'RE NOT ALONE",
+            "TURN AROUND",
+            "DID YOU HEAR THAT?",
+            "IT'S WATCHING",
+            "GET OUT",
+            "TOO LATE",
+            "THEY'RE HERE"
+        ];
+
+        // Random glitch effect
+        setInterval(() => {
+            if (Math.random() > 0.95) {
+                document.body.style.transform = `translate(${Math.random() * 4 - 2}px, ${Math.random() * 4 - 2}px)`;
+                setTimeout(() => {
+                    document.body.style.transform = 'translate(0, 0)';
+                }, 50);
+            }
+        }, 100);
+
+        // Random creepy messages appearing
+        setInterval(() => {
+            if (Math.random() > 0.97) {
+                const message = document.createElement('div');
+                message.textContent = creepyMessages[Math.floor(Math.random() * creepyMessages.length)];
+                message.style.position = 'fixed';
+                message.style.top = Math.random() * 80 + 10 + '%';
+                message.style.left = Math.random() * 80 + 10 + '%';
+                message.style.color = '#ff0000';
+                message.style.fontSize = '2em';
+                message.style.fontWeight = 'bold';
+                message.style.textShadow = '0 0 20px #ff0000';
+                message.style.zIndex = '9999';
+                message.style.pointerEvents = 'none';
+                message.style.opacity = '0';
+                message.style.transition = 'opacity 0.3s';
+                document.body.appendChild(message);
+                
+                setTimeout(() => message.style.opacity = '1', 10);
+                setTimeout(() => message.style.opacity = '0', 2000);
+                setTimeout(() => message.remove(), 2500);
+            }
+        }, 3000);
+
+        // Jump scare flash
+        setInterval(() => {
+            if (Math.random() > 0.98) {
+                const flash = document.createElement('div');
+                flash.style.position = 'fixed';
+                flash.style.top = '0';
+                flash.style.left = '0';
+                flash.style.width = '100vw';
+                flash.style.height = '100vh';
+                flash.style.background = `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="80" fill="red">👁️</text></svg>') center/contain no-repeat`;
+                flash.style.zIndex = '99999';
+                flash.style.pointerEvents = 'none';
+                flash.style.opacity = '0.8';
+                document.body.appendChild(flash);
+                
+                // Play a beep sound
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = 200;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+                
+                setTimeout(() => flash.remove(), 150);
+            }
+        }, 8000);
+
+        // Intense screen shake
+        setInterval(() => {
+            if (Math.random() > 0.985) {
+                let shakeCount = 0;
+                const shakeInterval = setInterval(() => {
+                    document.body.style.transform = `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px) rotate(${Math.random() * 2 - 1}deg)`;
+                    shakeCount++;
+                    if (shakeCount > 10) {
+                        clearInterval(shakeInterval);
+                        document.body.style.transform = 'translate(0, 0) rotate(0deg)';
+                    }
+                }, 50);
+            }
+        }, 5000);
+
+        // Eyes following cursor
+        const eyesContainer = document.createElement('div');
+        eyesContainer.style.position = 'fixed';
+        eyesContainer.style.bottom = '20px';
+        eyesContainer.style.right = '20px';
+        eyesContainer.style.fontSize = '3em';
+        eyesContainer.style.zIndex = '9999';
+        eyesContainer.style.pointerEvents = 'none';
+        eyesContainer.style.opacity = '0';
+        eyesContainer.style.transition = 'opacity 2s';
+        eyesContainer.textContent = '👀';
+        document.body.appendChild(eyesContainer);
+
+        // Show eyes after a delay
+        setTimeout(() => {
+            eyesContainer.style.opacity = '0.6';
+        }, 10000);
+
+        // Eyes look at cursor
+        document.addEventListener('mousemove', (e) => {
+            const rect = eyesContainer.getBoundingClientRect();
+            const eyeCenterX = rect.left + rect.width / 2;
+            const eyeCenterY = rect.top + rect.height / 2;
+            const angle = Math.atan2(e.clientY - eyeCenterY, e.clientX - eyeCenterX);
+            const distance = Math.min(5, Math.sqrt(Math.pow(e.clientX - eyeCenterX, 2) + Math.pow(e.clientY - eyeCenterY, 2)) / 20);
+            eyesContainer.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
+        });
+
+        // Red cursor trail effect
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.97) {
+                const trail = document.createElement('div');
+                trail.style.position = 'fixed';
+                trail.style.left = e.clientX + 'px';
+                trail.style.top = e.clientY + 'px';
+                trail.style.width = '2px';
+                trail.style.height = '2px';
+                trail.style.background = '#ff0000';
+                trail.style.pointerEvents = 'none';
+                trail.style.zIndex = '9999';
+                document.body.appendChild(trail);
+                
+                setTimeout(() => trail.remove(), 500);
+            }
+        });
+
+        // Ambient scary sound (low frequency hum)
+        function playAmbientSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 60; // Low frequency
+            oscillator.type = 'sine';
+            gainNode.gain.value = 0.05; // Very quiet
+            
+            oscillator.start();
+            
+            // Stop after 3 seconds
+            setTimeout(() => oscillator.stop(), 3000);
+        }
+
+        // Play ambient sound occasionally
+        setInterval(() => {
+            if (Math.random() > 0.95) {
+                playAmbientSound();
+            }
+        }, 15000);
+
+        // Attempt to make video fullscreen when clicked (user must interact first)
+        document.querySelector('iframe').addEventListener('click', () => {
+            const iframe = document.querySelector('iframe');
+            if (iframe.requestFullscreen) {
+                iframe.requestFullscreen().catch(err => console.log('Fullscreen failed:', err));
+            }
+        });
+    </script>
+</body>
+</html>
